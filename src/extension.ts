@@ -1,17 +1,21 @@
 import * as vscode from 'vscode';
-import format from './format-apex';
+import { formatDocument, formatDocumentRange } from './format-apex';
 import addComment from './add-comments';
 
 export function activate(context: vscode.ExtensionContext) {
-
-	vscode.languages.registerDocumentFormattingEditProvider('apex', {
-		provideDocumentFormattingEdits(document: vscode.TextDocument): vscode.TextEdit[] {
-			return format(document);
-		}
-	});
-
-	const command = 'apex-helper.addComments';
-	vscode.commands.registerCommand(command, addComment);
+	context.subscriptions.push(
+		vscode.languages.registerDocumentFormattingEditProvider('apex', {
+			provideDocumentFormattingEdits(document, options) {
+				return formatDocument(document, options);
+			}
+		}),
+		vscode.languages.registerDocumentRangeFormattingEditProvider('apex', {
+			provideDocumentRangeFormattingEdits(document, range, options) {
+				return formatDocumentRange(document, range, options);
+			}
+		}),
+		vscode.commands.registerCommand('apex-helper.addComments', addComment)
+	);
 }
 
 export function deactivate() { }

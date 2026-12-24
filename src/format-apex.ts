@@ -1,62 +1,74 @@
 import * as vscode from 'vscode';
-import Formatter from './auto-formatter/formatters/apexFormatter.js';
+import { formatApex, formatApexRange, indentUnitFromEditor } from './formatter/apex-formatter';
 
-type Indentation = {
-    text: string,
-    depth: number,
-    multilineComment: boolean
+function indentUnitFor(document: vscode.TextDocument, options?: vscode.FormattingOptions): string {
+    if (options) {
+        return indentUnitFromEditor(options.insertSpaces, options.tabSize);
+    }
+
+    const editor = vscode.window.visibleTextEditors.find(item => item.document === document)
+        ?? vscode.window.activeTextEditor;
+    if (editor?.document === document) {
+        const insertSpaces = editor.options.insertSpaces !== false;
+        const tabSize = typeof editor.options.tabSize === 'number' ? editor.options.tabSize : 4;
+        return indentUnitFromEditor(insertSpaces, tabSize);
+    }
+
+    return '    ';
 }
 
-let TAB = ' '.repeat(4);
+function fullDocumentRange(document: vscode.TextDocument): vscode.Range {
+    const lastLine = document.lineAt(document.lineCount - 1);
+    return new vscode.Range(new vscode.Position(0, 0), lastLine.range.end);
+}
 
-export default function format(doc: vscode.TextDocument): vscode.TextEdit[] {
-    if (typeof vscode.window.activeTextEditor?.options.indentSize === 'number') {
-        TAB = ' '.repeat(vscode.window.activeTextEditor?.options.indentSize);
-    }
-    const editList: vscode.TextEdit[] = [];
+export function formatDocument(
+    document: vscode.TextDocument,
+    options?: vscode.FormattingOptions
+): vscode.TextEdit[] {
     try {
-        const formattedDoc = new Formatter(TAB).format(doc.getText());
-        const edit = vscode.TextEdit.replace(
-            new vscode.Range(
-                new vscode.Position(0, 0),
-                doc.lineAt(doc.lineCount - 1).range.end
-            ),
-            formattedDoc
-        );
-        editList.push(edit);
+        const formatted = formatApex(document.getText(), {
+            indentUnit: indentUnitFor(document, options)
+        });
+        if (formatted === document.getText()) {
+            return [];
+        }
+        return [vscode.TextEdit.replace(fullDocumentRange(document), formatted)];
     } catch (error) {
-        console.log('error', error)
+        console.log('Apex format error', error);
+        return [];
     }
-    return editList;
 }
 
-function countDepth(depth: number, text: string): number {
-    let comment = '';
-    const commentStart = text.indexOf('//');
-    if (commentStart > 0 && text.indexOf('{') < commentStart) {
-        comment = text.slice(commentStart);
-        text = text.slice(0, commentStart);
+export function formatDocumentRange(
+    document: vscode.TextDocument,
+    range: vscode.Range,
+    options?: vscode.FormattingOptions
+): vscode.TextEdit[] {
+    try {
+        let startLine = range.start.line;
+        let endLine = range.end.line;
+        if (range.end.character === 0 && endLine > startLine) {
+            endLine -= 1;
+        }
+
+        const source = document.getText();
+        const formattedRange = formatApexRange(source, startLine, endLine, {
+            indentUnit: indentUnitFor(document, options)
+        });
+        const replaceRange = new vscode.Range(
+            new vscode.Position(startLine, 0),
+            document.lineAt(endLine).range.end
+        );
+        const original = document.getText(replaceRange);
+        if (formattedRange === original) {
+            return [];
+        }
+        return [vscode.TextEdit.replace(replaceRange, formattedRange)];
+    } catch (error) {
+        console.log('Apex range format error', error);
+        return [];
     }
-    if (text.endsWith('{')) {
-        ++depth;
-    }
-    return depth;
 }
 
-function indent(text: string, depth: number, mlc: boolean): Indentation {
-    let temp = depth;
-    let multilineComment = mlc;
-    if (mlc && text.endsWith('*/')) {
-        multilineComment = false;
-    } else if (!mlc) {
-        multilineComment = text.startsWith('/*');
-    }
-    if (text.startsWith('}')) {
-        temp = --depth;
-    }
-    if (text.startsWith('*') && mlc) {
-        text = ' ' + text;
-    }
-    text = TAB.repeat(depth) + text;
-    return { text, depth: temp, multilineComment };
-}
+export default formatDocument;

@@ -3,7 +3,7 @@
   "displayName": "Apex Helper - Formatter",
   "description": "Salesforce Apex",
   "publisher": "VishalSkywalker",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "icon": "logo.png",
   "repository": "https://github.com/Vishal-skywalker/apex-helper",
   "engines": {
@@ -25,7 +25,8 @@
         ],
         "extensions": [
           "cls",
-          "apex"
+          "apex",
+          "trigger"
         ]
       }
     ],
@@ -35,6 +36,11 @@
         "title": "Add Comments (Apex Helper)"
       }
     ],
+    "configurationDefaults": {
+      "[apex]": {
+        "editor.defaultFormatter": "VishalSkywalker.apex-helper"
+      }
+    },
     "menus": {
       "editor/context": [
         {
@@ -58,8 +64,8 @@
     "@types/vscode": "^1.89.0",
     "@typescript-eslint/eslint-plugin": "^7.7.1",
     "@typescript-eslint/parser": "^7.7.1",
-    "@vscode/test-cli": "^0.0.9",
-    "@vscode/test-electron": "^2.3.9",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
     "eslint": "^8.57.0",
     "typescript": "^5.4.5"
   }

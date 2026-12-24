@@ -6,6 +6,8 @@ This extention is still in development please contribute. [Github Repo](https://
 ### Current 
 - Format document 
     - To trigger use the default format document command
+- Format selection
+    - Select Apex code and use the default format selection command
 - Automatic comment addeder
     - For Class
         - Select the whole class and `ctrl + shift + p` then execute `Add Comments (Apex Helper)` command OR Right Click and select `Add Comments (Apex Helper)`
@@ -30,4 +32,4 @@ This extention is still in development please contribute. [Github Repo](https://
         ```
 
 ### Future
-- Range formatter 
+- Additional Apex formatting options
