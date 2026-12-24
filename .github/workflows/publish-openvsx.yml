@@ -1,8 +1,10 @@
 name: Publish to Open VSX
 
 on:
-  push:
-    branches: [master]
+  workflow_call:
+    secrets:
+      OVSX_PAT:
+        required: true
 
 jobs:
   publish:

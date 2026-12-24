@@ -1,0 +1,34 @@
+name: Publish extension
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: node .github/scripts/should-publish.js
+
+  publish-openvsx:
+    needs: check-version
+    if: needs.check-version.outputs.publish == 'true'
+    uses: ./.github/workflows/publish-openvsx.yml
+    secrets:
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+
+  publish-vscode:
+    needs: check-version
+    if: needs.check-version.outputs.publish == 'true'
+    uses: ./.github/workflows/publish-vscode.yml
+    secrets:
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
