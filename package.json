@@ -4,7 +4,7 @@
   "description": "Salesforce Apex",
   "publisher": "VishalSkywalker",
   "license": "MIT",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "icon": "logo.png",
   "repository": "https://github.com/Vishal-skywalker/apex-helper",
   "engines": {
